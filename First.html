@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱情人格测试 | 你是哪种多情者？（20题超精准版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #fdf4ff 100%);
+            min-height: 100vh;
+        }
+        
+        .option-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .option-card.selected {
+            border-color: #ff69b4;
+            background: #fff0f5;
+            box-shadow: 0 0 0 4px rgba(255, 105, 180, 0.2);
+        }
+        
+        .character {
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        /* 手机优化 */
+        @media (max-width: 640px) {
+            .question-text { font-size: 1.3rem; line-height: 1.45; }
+            .option-card { padding: 1.1rem; }
+            #character-container { width: 190px !important; height: 190px !important; }
+        }
+    </style>
+</head>
+<body class="py-6 px-4">
+    <div class="max-w-3xl mx-auto">
+        <!-- 标题栏 -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-pink-400 to-purple-500 rounded-2xl flex items-center justify-center text-white text-2xl">💖</div>
+                <h1 class="text-2xl md:text-3xl font-bold">爱情人格测试</h1>
+            </div>
+            <div class="text-xs md:text-sm text-gray-500 flex items-center gap-2">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>20题 · 精准画像</span>
+            </div>
+        </div>
+
+        <div id="app" class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+
+            <!-- 开场页 -->
+            <div id="home" class="p-8 md:p-10 text-center">
+                <div class="mx-auto w-28 h-28 md:w-32 md:h-32 bg-gradient-to-br from-pink-100 to-purple-100 rounded-3xl flex items-center justify-center mb-8">
+                    <span class="text-6xl md:text-7xl">💘</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-bold mb-3 text-gray-800">你是哪种<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500">多情者？</span></h2>
+                <p class="text-gray-600 text-base md:text-lg max-w-md mx-auto mb-10">20道爱情场景题 · 测出你的专属爱情人格画像</p>
+                
+                <button onclick="startTest()" 
+                        class="w-full max-w-xs mx-auto bg-gradient-to-r from-pink-500 to-purple-500 text-white font-semibold text-lg md:text-xl py-5 rounded-3xl shadow-lg flex items-center justify-center gap-3">
+                    <span>立即开始测试</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- 测试页 -->
+            <div id="quiz" class="hidden">
+                <div class="px-6 pt-6 pb-4 bg-white sticky top-0 z-10 border-b">
+                    <div class="flex justify-between text-sm mb-3 text-gray-500">
+                        <div>第 <span id="current-q" class="font-bold text-pink-600">1</span> / 20 题</div>
+                        <div id="progress-text" class="font-medium">0%</div>
+                    </div>
+                    <div class="h-3 bg-gray-100 rounded-3xl overflow-hidden">
+                        <div id="progress" class="h-3 bg-gradient-to-r from-pink-400 to-purple-400 rounded-3xl w-0"></div>
+                    </div>
+                </div>
+                
+                <div class="p-6 md:p-8">
+                    <div id="question-text" class="question-text text-xl md:text-2xl font-medium leading-relaxed text-gray-800 mb-10 min-h-[110px]"></div>
+                    <div id="options" class="grid grid-cols-1 gap-4"></div>
+                </div>
+                
+                <div class="p-6 border-t flex justify-between items-center bg-gray-50">
+                    <button onclick="prevQuestion()" class="flex items-center gap-2 text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-chevron-left"></i> 上一题
+                    </button>
+                    <button onclick="nextQuestion()" id="next-button" class="hidden px-10 py-4 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-2xl font-semibold">
+                        下一题 <i class="fa-solid fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 结果页 -->
+            <div id="result" class="hidden p-6 md:p-8">
+                <div class="bg-gradient-to-br from-pink-50 via-white to-purple-50 border border-pink-100 rounded-3xl p-6 md:p-8">
+                    <div class="text-center mb-6">
+                        <p class="text-gray-500 text-sm">你的人格类型是：</p>
+                        <div id="result-type" class="text-3xl md:text-4xl font-bold text-gray-800"></div>
+                        <div id="result-subtitle" class="text-xl md:text-2xl font-medium text-pink-500 mt-1"></div>
+                    </div>
+                    
+                    <div class="flex justify-center mb-6">
+                        <div id="character-container" class="character w-52 h-52 md:w-64 md:h-64 bg-white rounded-3xl shadow-inner flex items-center justify-center border-4 border-white overflow-hidden"></div>
+                    </div>
+                    
+                    <p id="short-desc" class="text-center text-gray-600 italic text-base md:text-lg mb-8"></p>
+                    
+                    <div class="bg-white rounded-2xl p-5 shadow-sm mb-8">
+                        <div class="flex justify-between items-center mb-3">
+                            <span id="main-type-name" class="font-bold text-2xl"></span>
+                            <div class="bg-emerald-100 text-emerald-700 px-4 py-1 rounded-3xl text-sm font-medium">
+                                匹配度 <span id="match-percent"></span>
+                            </div>
+                        </div>
+                        <div class="h-2.5 bg-gray-100 rounded-3xl">
+                            <div id="match-bar" class="h-2.5 bg-gradient-to-r from-emerald-400 to-teal-400 rounded-3xl"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-center text-gray-400 text-sm mb-4">你的爱情人格维度</h4>
+                        <div id="dimensions" class="space-y-5"></div>
+                    </div>
+                    
+                    <div id="full-interpretation" class="bg-white/70 rounded-2xl p-6 text-gray-700 leading-relaxed text-[15px]"></div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3 mt-10">
+                        <button onclick="restartTest()" class="flex-1 py-4 border border-gray-300 rounded-2xl font-medium flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> 重新测试
+                        </button>
+                        <button onclick="shareResult()" class="flex-1 py-4 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-2xl font-medium flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-share-nodes"></i> 分享结果
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 完整题目数据 ====================
+        const questions = [
+            { q: "1. 对方突然说‘我想你了’，你第一反应是？", options: [
+                { text: "立刻回‘我也想你！’并约见面", scores: { romantic: 3, practical: 0, attachment: 3, independence: 0, drama: 1 } },
+                { text: "微笑回复‘嗯，我也’然后继续工作", scores: { romantic: 1, practical: 3, attachment: 1, independence: 2, drama: 0 } },
+                { text: "发一连串可爱表情包轰炸", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "回复‘你今天怎么了？’先确认状态", scores: { romantic: 1, practical: 2, attachment: 1, independence: 3, drama: 1 } }
+            ]},
+            { q: "2. 情侣吵架后，你最想做的事是？", options: [
+                { text: "马上道歉并送惊喜礼物", scores: { romantic: 3, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "冷静几天再沟通", scores: { romantic: 0, practical: 3, attachment: 1, independence: 3, drama: 0 } },
+                { text: "发朋友圈暗示对方", scores: { romantic: 2, practical: 0, attachment: 2, independence: 1, drama: 3 } },
+                { text: "先反思自己哪里错了", scores: { romantic: 1, practical: 2, attachment: 2, independence: 2, drama: 1 } }
+            ]},
+            { q: "3. 你更喜欢哪种约会形式？", options: [
+                { text: "浪漫烛光晚餐+看星星", scores: { romantic: 3, practical: 0, attachment: 2, independence: 0, drama: 2 } },
+                { text: "在家看电影吃外卖", scores: { romantic: 1, practical: 3, attachment: 3, independence: 1, drama: 0 } },
+                { text: "一起做一顿大餐", scores: { romantic: 2, practical: 2, attachment: 2, independence: 2, drama: 1 } },
+                { text: "各自玩手机但在一起", scores: { romantic: 0, practical: 3, attachment: 1, independence: 3, drama: 0 } }
+            ]},
+            { q: "4. 看到TA和异性聊天，你会？", options: [
+                { text: "心里小醋但相信TA", scores: { romantic: 2, practical: 2, attachment: 2, independence: 2, drama: 1 } },
+                { text: "直接问清楚", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 2 } },
+                { text: "假装不在意但偷偷观察", scores: { romantic: 1, practical: 1, attachment: 3, independence: 1, drama: 3 } },
+                { text: "完全无所谓", scores: { romantic: 0, practical: 3, attachment: 0, independence: 3, drama: 0 } }
+            ]},
+            { q: "5. 送礼物时你最在意？", options: [
+                { text: "对方收到后超级惊喜", scores: { romantic: 3, practical: 1, attachment: 2, independence: 0, drama: 2 } },
+                { text: "礼物实用又有意义", scores: { romantic: 1, practical: 3, attachment: 1, independence: 2, drama: 0 } },
+                { text: "包装精美+手写卡片", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 3 } },
+                { text: "价格不重要，态度最重要", scores: { romantic: 2, practical: 2, attachment: 2, independence: 2, drama: 1 } }
+            ]},
+            { q: "6. 异地恋你能坚持多久？", options: [
+                { text: "每天视频+每周见面", scores: { romantic: 3, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "相信感情，偶尔联系即可", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 0 } },
+                { text: "坚持不住会崩溃", scores: { romantic: 2, practical: 0, attachment: 3, independence: 0, drama: 3 } },
+                { text: "无所谓，感情随缘", scores: { romantic: 0, practical: 3, attachment: 0, independence: 3, drama: 0 } }
+            ]},
+            { q: "7. TA忘记你们的纪念日，你会？", options: [
+                { text: "委屈但温柔提醒", scores: { romantic: 2, practical: 2, attachment: 3, independence: 1, drama: 1 } },
+                { text: "自己偷偷过", scores: { romantic: 1, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "生气冷战", scores: { romantic: 1, practical: 1, attachment: 2, independence: 1, drama: 3 } },
+                { text: "没关系，下次补", scores: { romantic: 2, practical: 3, attachment: 1, independence: 2, drama: 1 } }
+            ]},
+            { q: "8. 你最向往的爱情是？", options: [
+                { text: "像偶像剧一样轰轰烈烈", scores: { romantic: 3, practical: 0, attachment: 2, independence: 0, drama: 3 } },
+                { text: "平平淡淡细水长流", scores: { romantic: 1, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "每天都被宠上天", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "互相独立又互相支持", scores: { romantic: 2, practical: 2, attachment: 1, independence: 3, drama: 1 } }
+            ]},
+            { q: "9. 朋友问你‘TA对你好吗？’，你会？", options: [
+                { text: "疯狂夸TA一百句", scores: { romantic: 3, practical: 0, attachment: 2, independence: 0, drama: 2 } },
+                { text: "客观说优点缺点", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 0 } },
+                { text: "害羞不说但偷偷笑", scores: { romantic: 2, practical: 1, attachment: 3, independence: 1, drama: 1 } },
+                { text: "说‘挺好的’就结束了", scores: { romantic: 1, practical: 2, attachment: 1, independence: 2, drama: 0 } }
+            ]},
+            { q: "10. 深夜失眠最常想TA的什么？", options: [
+                { text: "TA今天吃什么了", scores: { romantic: 2, practical: 2, attachment: 3, independence: 1, drama: 1 } },
+                { text: "我们未来会怎样", scores: { romantic: 3, practical: 1, attachment: 2, independence: 2, drama: 2 } },
+                { text: "TA会不会也睡不着", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "明天要早起，睡吧", scores: { romantic: 0, practical: 3, attachment: 1, independence: 3, drama: 0 } }
+            ]},
+            { q: "11. 你会为TA放弃什么？", options: [
+                { text: "所有个人爱好", scores: { romantic: 3, practical: 0, attachment: 3, independence: 0, drama: 2 } },
+                { text: "原则以外的一切", scores: { romantic: 2, practical: 2, attachment: 2, independence: 2, drama: 1 } },
+                { text: "只是暂时调整", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 0 } },
+                { text: "什么都不想放弃", scores: { romantic: 1, practical: 2, attachment: 1, independence: 3, drama: 1 } }
+            ]},
+            { q: "12. 看到TA发‘我好累’，你会？", options: [
+                { text: "立刻赶过去抱抱", scores: { romantic: 3, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "发消息安慰+建议休息", scores: { romantic: 2, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "发一堆可爱表情", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "回复‘加油’", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 0 } }
+            ]},
+            { q: "13. 你理想的未来生活是？", options: [
+                { text: "每天都像热恋", scores: { romantic: 3, practical: 0, attachment: 2, independence: 1, drama: 2 } },
+                { text: "稳定工作+温馨小家", scores: { romantic: 1, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "到处旅行拍照片", scores: { romantic: 2, practical: 1, attachment: 1, independence: 3, drama: 2 } },
+                { text: "各自有空间又相爱", scores: { romantic: 2, practical: 2, attachment: 1, independence: 3, drama: 1 } }
+            ]},
+            { q: "14. TA突然说想分手，你会？", options: [
+                { text: "哭着挽留", scores: { romantic: 3, practical: 0, attachment: 3, independence: 0, drama: 3 } },
+                { text: "冷静沟通原因", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 1 } },
+                { text: "先答应再偷偷难过", scores: { romantic: 2, practical: 1, attachment: 3, independence: 1, drama: 2 } },
+                { text: "尊重决定", scores: { romantic: 1, practical: 3, attachment: 0, independence: 3, drama: 0 } }
+            ]},
+            { q: "15. 恋爱中最让你开心的是？", options: [
+                { text: "被TA夸可爱", scores: { romantic: 3, practical: 1, attachment: 2, independence: 1, drama: 1 } },
+                { text: "一起完成目标", scores: { romantic: 2, practical: 3, attachment: 1, independence: 2, drama: 0 } },
+                { text: "每天早安晚安", scores: { romantic: 2, practical: 1, attachment: 3, independence: 0, drama: 2 } },
+                { text: "互相尊重空间", scores: { romantic: 1, practical: 2, attachment: 1, independence: 3, drama: 0 } }
+            ]},
+            { q: "16. 你会为TA做哪些小事？", options: [
+                { text: "每天准备早餐", scores: { romantic: 3, practical: 2, attachment: 2, independence: 1, drama: 1 } },
+                { text: "帮TA处理工作难题", scores: { romantic: 1, practical: 3, attachment: 1, independence: 2, drama: 0 } },
+                { text: "偷偷记下TA的喜好", scores: { romantic: 2, practical: 1, attachment: 3, independence: 1, drama: 2 } },
+                { text: "鼓励TA追求梦想", scores: { romantic: 2, practical: 2, attachment: 1, independence: 3, drama: 1 } }
+            ]},
+            { q: "17. 朋友圈秀恩爱你会？", options: [
+                { text: "天天发", scores: { romantic: 3, practical: 0, attachment: 2, independence: 0, drama: 3 } },
+                { text: "偶尔低调发", scores: { romantic: 2, practical: 2, attachment: 1, independence: 2, drama: 1 } },
+                { text: "只发给TA看", scores: { romantic: 2, practical: 1, attachment: 3, independence: 1, drama: 0 } },
+                { text: "从来不发", scores: { romantic: 0, practical: 3, attachment: 0, independence: 3, drama: 0 } }
+            ]},
+            { q: "18. TA生病时你会？", options: [
+                { text: "24小时陪护", scores: { romantic: 3, practical: 1, attachment: 3, independence: 0, drama: 1 } },
+                { text: "买药送去并叮嘱休息", scores: { romantic: 2, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "语音哄睡", scores: { romantic: 2, practical: 1, attachment: 3, independence: 1, drama: 2 } },
+                { text: "发消息问好", scores: { romantic: 1, practical: 3, attachment: 1, independence: 3, drama: 0 } }
+            ]},
+            { q: "19. 你最怕爱情里缺少什么？", options: [
+                { text: "激情和惊喜", scores: { romantic: 3, practical: 0, attachment: 2, independence: 1, drama: 3 } },
+                { text: "安全感和信任", scores: { romantic: 2, practical: 2, attachment: 3, independence: 1, drama: 0 } },
+                { text: "个人空间", scores: { romantic: 1, practical: 2, attachment: 1, independence: 3, drama: 1 } },
+                { text: "共同目标", scores: { romantic: 1, practical: 3, attachment: 2, independence: 2, drama: 1 } }
+            ]},
+            { q: "20. 测完这个测试你最想对TA说？", options: [
+                { text: "我爱你一万年", scores: { romantic: 3, practical: 0, attachment: 3, independence: 0, drama: 2 } },
+                { text: "谢谢你陪伴我", scores: { romantic: 2, practical: 3, attachment: 2, independence: 2, drama: 0 } },
+                { text: "我们一起加油", scores: { romantic: 2, practical: 2, attachment: 2, independence: 2, drama: 1 } },
+                { text: "你值得被爱", scores: { romantic: 3, practical: 1, attachment: 2, independence: 1, drama: 1 } }
+            ]}
+        ];
+
+        // ==================== 人格类型数据（完整8种） ====================
+        const personalityTypes = {
+            "LOVE-R": {
+                name: "多情者",
+                subtitle: "LOVE-R",
+                shortDesc: "爱意太满，现实显得有点贫瘠。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="120" cy="90" r="45" fill="#ff4757"/>
+                    <path d="M75 70 L85 85 L100 70" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M140 70 L155 85 L170 70" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="85" cy="85" r="12" fill="#fff"/>
+                    <circle cx="155" cy="85" r="12" fill="#fff"/>
+                    <circle cx="85" cy="85" r="5" fill="#ff69b4"/>
+                    <circle cx="155" cy="85" r="5" fill="#ff69b4"/>
+                    <path d="M120 125 L90 160 Q120 185 150 160 Z" fill="#ff4757"/>
+                    <rect x="85" y="165" width="70" height="45" rx="10" fill="#ff4757"/>
+                    <path d="M100 180 L105 200" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M140 180 L135 200" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M120 140 L160 165" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+                </svg>`,
+                matchText: "匹配度 89%",
+                interpretation: "LOVE-R人格像远古时代幸存至今的珍稀物种。\n\n你对爱情永远充满无限热情，愿意为TA付出一切。你是那种‘把对方宠上天’的类型，朋友圈永远是你的秀恩爱主战场。\n\n优点：浪漫到炸裂、超级有仪式感\n缺点：容易玻璃心、偶尔太黏\n\n建议：多给对方一点个人空间，你会收获更长久的甜蜜！"
+            },
+            "ICE-R": {
+                name: "冷情者",
+                subtitle: "ICE-R",
+                shortDesc: "冷静理性，爱得克制而深沉。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="120" cy="90" r="45" fill="#a5b4fc"/>
+                    <path d="M80 65 L95 80" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M145 65 L160 80" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+                    <rect x="85" y="80" width="12" height="12" rx="2" fill="#fff"/>
+                    <rect x="143" y="80" width="12" height="12" rx="2" fill="#fff"/>
+                    <path d="M120 125 L95 155 Q120 170 145 155 Z" fill="#a5b4fc"/>
+                    <rect x="85" y="165" width="70" height="45" rx="10" fill="#64748b"/>
+                </svg>`,
+                matchText: "匹配度 82%",
+                interpretation: "ICE-R是你！冷静、理性、克制。你把爱藏在行动里，而不是言语。你是那个‘不说爱你，但每天都为你做好一切’的人。\n\n优点：超级靠谱、情绪稳定\n缺点：偶尔太理性让人觉得没情趣"
+            },
+            "FIRE-R": {
+                name: "热情者",
+                subtitle: "FIRE-R",
+                shortDesc: "爱如烈火，一点就燃。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="120" cy="90" r="45" fill="#f97316"/>
+                    <path d="M80 70 L100 90" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+                    <path d="M140 70 L160 90" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+                    <circle cx="85" cy="85" r="10" fill="#fff"/>
+                    <circle cx="155" cy="85" r="10" fill="#fff"/>
+                    <path d="M120 125 L100 155 Q120 175 140 155 Z" fill="#f97316"/>
+                    <rect x="85" y="165" width="70" height="45" rx="10" fill="#f59e0b"/>
+                </svg>`,
+                matchText: "匹配度 94%",
+                interpretation: "FIRE-R人格！你的爱像一团火，热情、直接、燃烧一切。你是朋友圈的‘恋爱博主’，每天都在撒狗粮。\n\n优点：感染力爆棚、浪漫满分\n缺点：情绪波动大，需要对方也够热情"
+            },
+            "DREAM-R": {
+                name: "梦幻者",
+                subtitle: "DREAM-R",
+                shortDesc: "生活在粉色泡泡里。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="90" r="45" fill="#c084fc"/><path d="M80 65 Q100 40 140 65" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="85" cy="85" r="12" fill="#fff"/><circle cx="155" cy="85" r="12" fill="#fff"/></svg>`,
+                matchText: "匹配度 77%",
+                interpretation: "你活在自己的浪漫梦幻世界里，喜欢把爱情想象得像童话一样美好。"
+            },
+            "SAFE-R": {
+                name: "安全者",
+                subtitle: "SAFE-R",
+                shortDesc: "给你最稳的港湾。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="90" r="45" fill="#4ade80"/><rect x="85" y="165" width="70" height="45" rx="10" fill="#22c55e"/></svg>`,
+                matchText: "匹配度 85%",
+                interpretation: "你重视安全感和稳定，喜欢细水长流的感情，是最可靠的伴侣类型。"
+            },
+            "FREE-R": {
+                name: "自由者",
+                subtitle: "FREE-R",
+                shortDesc: "爱你，但也爱自己。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="90" r="45" fill="#60a5fa"/><path d="M80 70 L160 110" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>`,
+                matchText: "匹配度 91%",
+                interpretation: "你既渴望爱情，也珍惜个人自由，是独立又温柔的类型。"
+            },
+            "CUTE-R": {
+                name: "可爱者",
+                subtitle: "CUTE-R",
+                shortDesc: "萌翻全场的小甜心。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="90" r="45" fill="#fb923c"/><circle cx="85" cy="75" r="10" fill="#fff"/><circle cx="155" cy="75" r="10" fill="#fff"/></svg>`,
+                matchText: "匹配度 88%",
+                interpretation: "你可爱又温暖，总能用小举动让对方开心，是大家心中的小甜心。"
+            },
+            "DEEP-R": {
+                name: "深情者",
+                subtitle: "DEEP-R",
+                shortDesc: "爱得深沉如海。",
+                svg: `<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="90" r="45" fill="#3b82f6"/><path d="M90 120 Q120 150 150 120" fill="none" stroke="#fff" stroke-width="15"/></svg>`,
+                matchText: "匹配度 79%",
+                interpretation: "你感情深沉，爱得认真而长久，一旦认定就不会轻易放弃。"
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let dimensionScores = { romantic: 0, practical: 0, attachment: 0, independence: 0, drama: 0 };
+
+        function startTest() {
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('quiz').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            dimensionScores = { romantic: 0, practical: 0, attachment: 0, independence: 0, drama: 0 };
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('current-q').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerHTML = q.q;
+            
+            const optionsHTML = q.options.map((opt, index) => `
+                <div onclick="selectOption(${index})" class="option-card cursor-pointer bg-white border-2 border-gray-200 hover:border-pink-300 rounded-2xl p-5 flex items-center gap-4 text-base">
+                    <div class="w-8 h-8 flex-shrink-0 bg-pink-100 text-pink-500 rounded-2xl flex items-center justify-center font-bold">${String.fromCharCode(65 + index)}</div>
+                    <div>${opt.text}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('options').innerHTML = optionsHTML;
+            document.getElementById('next-button').classList.add('hidden');
+            
+            const progress = Math.round(((currentQuestionIndex) / questions.length) * 100);
+            document.getElementById('progress').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = progress + '%';
+        }
+
+        function selectOption(index) {
+            const q = questions[currentQuestionIndex];
+            const selected = q.options[index];
+            
+            Object.keys(selected.scores).forEach(key => {
+                dimensionScores[key] += selected.scores[key];
+            });
+            
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach((card, i) => {
+                if (i === index) card.classList.add('selected');
+                else card.style.pointerEvents = 'none';
+            });
+            
+            document.getElementById('next-button').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            
+            let typeKey = "LOVE-R";
+            if (dimensionScores.romantic >= 35) typeKey = "LOVE-R";
+            else if (dimensionScores.practical >= 35) typeKey = "ICE-R";
+            else if (dimensionScores.drama >= 30) typeKey = "FIRE-R";
+            else if (dimensionScores.independence >= 35) typeKey = "FREE-R";
+            else typeKey = Object.keys(personalityTypes)[Math.floor(Math.random() * Object.keys(personalityTypes).length)];
+            
+            const type = personalityTypes[typeKey];
+            
+            document.getElementById('character-container').innerHTML = type.svg;
+            document.getElementById('result-type').innerHTML = `${type.name} <span class="text-pink-500">${type.subtitle}</span>`;
+            document.getElementById('result-subtitle').textContent = type.subtitle;
+            document.getElementById('short-desc').textContent = type.shortDesc;
+            document.getElementById('main-type-name').innerHTML = `${type.name} <span class="text-xl font-normal text-pink-500">(${type.subtitle})</span>`;
+            document.getElementById('match-percent').textContent = type.matchText;
+            document.getElementById('match-bar').style.width = type.matchText.replace('匹配度 ', '').replace('%', '') + '%';
+            document.getElementById('full-interpretation').innerHTML = `<p class="whitespace-pre-line">${type.interpretation}</p>`;
+            
+            // 维度条
+            const dimHTML = `
+                <div class="flex justify-between text-sm"><span>浪漫度</span><span class="font-bold">${Math.min(100, dimensionScores.romantic*2)}%</span></div>
+                <div class="h-3 bg-gray-100 rounded-3xl mb-4"><div class="h-3 bg-pink-400 rounded-3xl" style="width:${Math.min(100, dimensionScores.romantic*2)}%"></div></div>
+                <div class="flex justify-between text-sm"><span>现实度</span><span class="font-bold">${Math.min(100, dimensionScores.practical*2)}%</span></div>
+                <div class="h-3 bg-gray-100 rounded-3xl mb-4"><div class="h-3 bg-emerald-400 rounded-3xl" style="width:${Math.min(100, dimensionScores.practical*2)}%"></div></div>
+                <div class="flex justify-between text-sm"><span>依恋度</span><span class="font-bold">${Math.min(100, dimensionScores.attachment*2)}%</span></div>
+                <div class="h-3 bg-gray-100 rounded-3xl mb-4"><div class="h-3 bg-purple-400 rounded-3xl" style="width:${Math.min(100, dimensionScores.attachment*2)}%"></div></div>
+                <div class="flex justify-between text-sm"><span>独立度</span><span class="font-bold">${Math.min(100, dimensionScores.independence*2)}%</span></div>
+                <div class="h-3 bg-gray-100 rounded-3xl mb-4"><div class="h-3 bg-blue-400 rounded-3xl" style="width:${Math.min(100, dimensionScores.independence*2)}%"></div></div>
+                <div class="flex justify-between text-sm"><span>戏剧度</span><span class="font-bold">${Math.min(100, dimensionScores.drama*2)}%</span></div>
+                <div class="h-3 bg-gray-100 rounded-3xl"><div class="h-3 bg-orange-400 rounded-3xl" style="width:${Math.min(100, dimensionScores.drama*2)}%"></div></div>
+            `;
+            document.getElementById('dimensions').innerHTML = dimHTML;
+        }
+
+        function restartTest() {
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('home').classList.remove('hidden');
+        }
+
+        function shareResult() {
+            const text = `我测出了爱情人格：${document.getElementById('result-type').textContent}！\n${document.getElementById('short-desc').textContent}\n超准！快来一起测～`;
+            navigator.clipboard.writeText(text).then(() => alert('✅ 结果已复制，快分享给TA吧！'));
+        }
+
+        // 启动
+        window.onload = () => {
+            // 初始化 Tailwind（可选）
+        };
+    </script>
+</body>
+</html>
